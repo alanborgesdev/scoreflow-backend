@@ -19,7 +19,10 @@ await app.register(swagger, {
     transform: jsonSchemaTransform,
 });
 
-await app.register(cors, { origin: "http://localhost:5173" });
+await app.register(cors, {
+    origin: "http://localhost:5173",
+    methods: ["GET", "HEAD", "POST", "PUT", "DELETE"],
+});
 app.register(instrumentosRoutes, { prefix: "/instrumentos" });
 
 await app.register(scalar, { routePrefix: "/docs" });
