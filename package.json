@@ -22,8 +22,10 @@
   },
   "homepage": "https://github.com/alanborgesdev/scoreflow-backend#readme",
   "dependencies": {
+    "@fastify/swagger": "^9.10.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@scalar/fastify-api-reference": "^1.89.0",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
     "fastify-type-provider-zod": "^7.0.0",
