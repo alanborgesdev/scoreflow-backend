@@ -1,0 +1,32 @@
+{
+  "name": "scoreflow-backend",
+  "version": "1.0.0",
+  "description": "API do ScoreFlow, plataforma para encontrar e abrir partituras em PDF.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanborgesdev/scoreflow-backend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/alanborgesdev/scoreflow-backend/issues"
+  },
+  "homepage": "https://github.com/alanborgesdev/scoreflow-backend#readme",
+  "dependencies": {
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
