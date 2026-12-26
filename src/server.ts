@@ -7,6 +7,8 @@ import {
     validatorCompiler,
 } from "fastify-type-provider-zod";
 import { musicasRoutes } from "./routes/musicas-routes.js";
+import cors from "@fastify/cors";
+import { instrumentosRoutes } from "./routes/instrumentos-routes.js";
 
 const app = Fastify({ logger: true });
 
@@ -16,6 +18,10 @@ await app.register(swagger, {
     openapi: { info: { title: "ScoreFlow API", version: "1.0.0" } },
     transform: jsonSchemaTransform,
 });
+
+await app.register(cors, { origin: "http://localhost:5173" });
+app.register(instrumentosRoutes, { prefix: "/instrumentos" });
+
 await app.register(scalar, { routePrefix: "/docs" });
 app.register(musicasRoutes, { prefix: "/musicas" });
 
