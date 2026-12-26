@@ -1,6 +1,12 @@
 import Fastify from "fastify";
+import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
+import { musicasRoutes } from "./routes/musicas-routes.js";
 
 const app = Fastify({ logger: true });
+
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
+app.register(musicasRoutes, { prefix: "/musicas" });
 
 app.get("/health", async () => {
   return { status: "ok" };
