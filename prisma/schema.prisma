@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Licenca {
+  DOMINIO_PUBLICO
+  CC_BY
+  CC_BY_SA
+}
+
+model Musica {
+  id         Int         @id @default(autoincrement())
+  titulo     String
+  compositor String
+  criadoEm   DateTime    @default(now())
+  partituras Partitura[]
+}
+
+model Instrumento {
+  id         Int         @id @default(autoincrement())
+  nome       String      @unique
+  partituras Partitura[]
+}
+
+model Partitura {
+  id            Int         @id @default(autoincrement())
+  arquivoUrl    String
+  fonte         String
+  licenca       Licenca
+  credito       String
+  criadoEm      DateTime    @default(now())
+  musica        Musica      @relation(fields: [musicaId], references: [id], onDelete: Cascade)
+  musicaId      Int
+  instrumento   Instrumento @relation(fields: [instrumentoId], references: [id])
+  instrumentoId Int
+}
