@@ -11,6 +11,7 @@ import { buildApp } from "../src/app.js";
 
 const musica = vi.hoisted(() => ({
     findMany: vi.fn(),
+    findFirst: vi.fn(),
     count: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
@@ -64,6 +65,20 @@ describe("rotas de músicas", () => {
         expect(musica.create).toHaveBeenCalledWith({
             data: { titulo: "Minueto", compositor: "Bach" },
         });
+    });
+
+    it("recusa música repetida", async () => {
+        musica.findFirst.mockResolvedValue(minueto);
+
+        const resposta = await app.inject({
+            method: "POST",
+            url: "/musicas",
+            headers: auth,
+            payload: { titulo: "minueto", compositor: "BACH" },
+        });
+
+        expect(resposta.statusCode).toBe(409);
+        expect(musica.create).not.toHaveBeenCalled();
     });
 
     it("recusa campos vazios", async () => {

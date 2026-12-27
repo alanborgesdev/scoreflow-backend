@@ -4,6 +4,19 @@ import { idParams, listaQuery, musicaBody } from "../schemas/musica-schema.js";
 import { removerArquivos } from "../lib/storage.js";
 
 const naoEncontrada = { message: "Música não encontrada" };
+const duplicada = { message: "Essa música já está cadastrada" };
+
+// ignora maiúsculas e minúsculas; idAtual evita comparar a música com ela mesma
+async function jaExiste(titulo: string, compositor: string, idAtual?: number) {
+    const igual = await prisma.musica.findFirst({
+        where: {
+            titulo: { equals: titulo, mode: "insensitive" },
+            compositor: { equals: compositor, mode: "insensitive" },
+            ...(idAtual && { id: { not: idAtual } }),
+        },
+    });
+    return Boolean(igual);
+}
 
 export const musicasRoutes: FastifyPluginAsyncZod = async (app) => {
     app.get("/", { schema: { querystring: listaQuery } }, async (request) => {
@@ -58,6 +71,10 @@ export const musicasRoutes: FastifyPluginAsyncZod = async (app) => {
     );
 
     app.post("/", { schema: { body: musicaBody } }, async (request, reply) => {
+        const { titulo, compositor } = request.body;
+        if (await jaExiste(titulo, compositor))
+            return reply.code(409).send(duplicada);
+
         const musica = await prisma.musica.create({ data: request.body });
         return reply.code(201).send(musica);
     });
@@ -65,11 +82,14 @@ export const musicasRoutes: FastifyPluginAsyncZod = async (app) => {
     app.put(
         "/:id",
         { schema: { params: idParams, body: musicaBody } },
-        async (request) =>
-            prisma.musica.update({
-                where: { id: request.params.id },
-                data: request.body,
-            }),
+        async (request, reply) => {
+            const { id } = request.params;
+            const { titulo, compositor } = request.body;
+            if (await jaExiste(titulo, compositor, id))
+                return reply.code(409).send(duplicada);
+
+            return prisma.musica.update({ where: { id }, data: request.body });
+        },
     );
 
     app.delete(
