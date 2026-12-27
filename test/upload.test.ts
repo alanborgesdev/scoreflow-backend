@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from "vitest";
 import { buildApp } from "../src/app.js";
 
 const prisma = vi.hoisted(() => ({
@@ -26,7 +34,9 @@ describe("envio de partitura", () => {
     beforeAll(async () => {
         app = await buildApp();
         await app.ready();
-        auth = { authorization: `Bearer ${app.jwt.sign({ sub: 1, papel: "ADMIN" })}` };
+        auth = {
+            authorization: `Bearer ${app.jwt.sign({ sub: 1, papel: "ADMIN" })}`,
+        };
     });
     afterAll(() => app.close());
     beforeEach(() => {
@@ -64,6 +74,30 @@ describe("envio de partitura", () => {
         expect(prisma.partitura.create).toHaveBeenCalledOnce();
     });
 
+    it("salva um PDF a partir do link", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn().mockResolvedValue(new Response("%PDF-1.4 conteudo")),
+        );
+        const form = new FormData();
+        form.set("instrumentoId", "2");
+        form.set("fonte", "Mutopia");
+        form.set("licenca", "DOMINIO_PUBLICO");
+        form.set("credito", "Editor de teste");
+        form.set("arquivoLink", "https://www.mutopiaproject.org/ftp/a.pdf");
+
+        const resposta = await app.inject({
+            method: "POST",
+            url: "/musicas/1/partituras",
+            headers: auth,
+            payload: form,
+        });
+
+        expect(resposta.statusCode).toBe(201);
+        expect(bucket.upload).toHaveBeenCalledOnce();
+        vi.unstubAllGlobals();
+    });
+
     it("recusa arquivo de outro tipo", async () => {
         const resposta = await enviar("texto", "text/plain");
 
@@ -86,7 +120,9 @@ describe("envio de partitura", () => {
     });
 
     it("apaga o arquivo se o banco falhar", async () => {
-        prisma.partitura.create.mockRejectedValue(new Error("banco fora do ar"));
+        prisma.partitura.create.mockRejectedValue(
+            new Error("banco fora do ar"),
+        );
 
         const resposta = await enviar("%PDF-1.4 conteudo");
 

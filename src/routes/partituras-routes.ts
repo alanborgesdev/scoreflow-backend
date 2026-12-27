@@ -8,6 +8,7 @@ import {
     partituraCampos,
     partituraParams,
 } from "../schemas/partitura-schema.js";
+import { baixarPdf, LinkInvalido } from "../lib/baixar-pdf.js";
 
 const TAMANHO_MAXIMO = 10 * 1024 * 1024; // 10 MB
 
@@ -85,6 +86,24 @@ export const partiturasRoutes: FastifyPluginAsyncZod = async (app) => {
                     arquivo = await parte.toBuffer(); // acima de 10 MB responde 413
                 } else {
                     campos[parte.fieldname] = parte.value;
+                }
+            }
+
+            // sem anexo: baixa o PDF do link informado
+            if (!arquivo && campos.arquivoLink) {
+                try {
+                    arquivo = await baixarPdf(
+                        String(campos.arquivoLink),
+                        TAMANHO_MAXIMO,
+                    );
+                } catch (erro) {
+                    request.log.warn(erro);
+                    return reply.code(400).send({
+                        message:
+                            erro instanceof LinkInvalido
+                                ? erro.message
+                                : "Não foi possível baixar o arquivo",
+                    });
                 }
             }
 
