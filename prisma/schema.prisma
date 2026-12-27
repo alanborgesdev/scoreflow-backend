@@ -1,48 +1,49 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
 }
 
 enum Licenca {
-  DOMINIO_PUBLICO
-  CC_BY
-  CC_BY_SA
+    DOMINIO_PUBLICO
+    CC_BY
+    CC_BY_SA
 }
 
 model Musica {
-  id         Int         @id @default(autoincrement())
-  titulo     String
-  compositor String
-  criadoEm   DateTime    @default(now())
-  partituras Partitura[]
+    id         Int         @id @default(autoincrement())
+    titulo     String
+    compositor String
+    criadoEm   DateTime    @default(now())
+    partituras Partitura[]
 }
 
 model Instrumento {
-  id         Int         @id @default(autoincrement())
-  nome       String      @unique
-  partituras Partitura[]
+    id         Int         @id @default(autoincrement())
+    nome       String      @unique
+    partituras Partitura[]
 }
 
 model Partitura {
-  id            Int         @id @default(autoincrement())
-  arquivoUrl    String
-  fonte         String
-  licenca       Licenca
-  credito       String
-  criadoEm      DateTime    @default(now())
-  musica        Musica      @relation(fields: [musicaId], references: [id], onDelete: Cascade)
-  musicaId      Int
-  instrumento   Instrumento @relation(fields: [instrumentoId], references: [id])
-  instrumentoId Int
+    id            Int         @id @default(autoincrement())
+    arquivoUrl    String
+    fonte         String
+    fonteUrl      String?
+    licenca       Licenca
+    credito       String
+    criadoEm      DateTime    @default(now())
+    musica        Musica      @relation(fields: [musicaId], references: [id], onDelete: Cascade)
+    musicaId      Int
+    instrumento   Instrumento @relation(fields: [instrumentoId], references: [id])
+    instrumentoId Int
 }
 
 model Admin {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  senhaHash String
-  criadoEm  DateTime @default(now())
+    id        Int      @id @default(autoincrement())
+    email     String   @unique
+    senhaHash String
+    criadoEm  DateTime @default(now())
 }
