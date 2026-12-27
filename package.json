@@ -23,7 +23,9 @@
   "homepage": "https://github.com/alanborgesdev/scoreflow-backend#readme",
   "dependencies": {
     "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.10",
     "@fastify/multipart": "^10.1.10",
+    "@fastify/rate-limit": "^11.3.1",
     "@fastify/swagger": "^9.10.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",

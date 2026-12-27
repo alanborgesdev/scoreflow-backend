@@ -10,6 +10,10 @@ import {
 import { instrumentosRoutes } from "./routes/instrumentos-routes.js";
 import { musicasRoutes } from "./routes/musicas-routes.js";
 import { partiturasRoutes } from "./routes/partituras-routes.js";
+import { randomBytes } from "node:crypto";
+import jwt from "@fastify/jwt";
+import rateLimit from "@fastify/rate-limit";
+import { authRoutes } from "./routes/auth-routes.js";
 
 export async function buildApp(options: FastifyServerOptions = {}) {
     const app = Fastify(options);
@@ -27,7 +31,6 @@ export async function buildApp(options: FastifyServerOptions = {}) {
     });
     await app.register(scalar, { routePrefix: "/docs" });
 
-    // sem login ainda: em produção, só leitura
     if (process.env.READ_ONLY === "true") {
         app.addHook("onRequest", async (request, reply) => {
             if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
@@ -37,6 +40,12 @@ export async function buildApp(options: FastifyServerOptions = {}) {
             }
         });
     }
+
+    await app.register(jwt, {
+        secret: process.env.JWT_SECRET || randomBytes(32).toString("hex"),
+    });
+    await app.register(rateLimit, { global: false });
+    app.register(authRoutes, { prefix: "/auth" });
 
     app.register(instrumentosRoutes, { prefix: "/instrumentos" });
     app.register(musicasRoutes, { prefix: "/musicas" });
