@@ -16,8 +16,8 @@ const musica = vi.hoisted(() => ({
     delete: vi.fn(),
 }));
 
-// substitui o Prisma: os testes não tocam no banco real
-vi.mock("../src/lib/prisma.js", () => ({ prisma: { musica } }));
+const partitura = vi.hoisted(() => ({ findMany: vi.fn() }));
+vi.mock("../src/lib/prisma.js", () => ({ prisma: { musica, partitura } }));
 
 const minueto = { id: 1, titulo: "Minueto", compositor: "Bach" };
 
@@ -92,6 +92,7 @@ describe("rotas de músicas", () => {
     });
 
     it("responde 404 ao excluir música inexistente", async () => {
+        partitura.findMany.mockResolvedValue([]);
         musica.delete.mockRejectedValue({ code: "P2025" });
 
         const resposta = await app.inject({
