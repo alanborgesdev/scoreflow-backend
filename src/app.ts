@@ -45,7 +45,21 @@ export async function buildApp(options: FastifyServerOptions = {}) {
         secret: process.env.JWT_SECRET || randomBytes(32).toString("hex"),
     });
     await app.register(rateLimit, { global: false });
+
     app.register(authRoutes, { prefix: "/auth" });
+
+    app.addHook("onRequest", async (request, reply) => {
+        if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return;
+        if (request.routeOptions.url === "/auth/login") return;
+
+        try {
+            await request.jwtVerify();
+        } catch {
+            return reply
+                .code(401)
+                .send({ message: "Faça login para continuar" });
+        }
+    });
 
     app.register(instrumentosRoutes, { prefix: "/instrumentos" });
     app.register(musicasRoutes, { prefix: "/musicas" });

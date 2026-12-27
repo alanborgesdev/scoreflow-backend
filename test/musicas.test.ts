@@ -24,8 +24,12 @@ const minueto = { id: 1, titulo: "Minueto", compositor: "Bach" };
 describe("rotas de músicas", () => {
     let app: Awaited<ReturnType<typeof buildApp>>;
 
+    let auth: { authorization: string };
+
     beforeAll(async () => {
         app = await buildApp();
+        await app.ready();
+        auth = { authorization: `Bearer ${app.jwt.sign({ sub: 1 })}` };
     });
     afterAll(() => app.close());
     beforeEach(() => vi.resetAllMocks());
@@ -45,6 +49,7 @@ describe("rotas de músicas", () => {
         const resposta = await app.inject({
             method: "POST",
             url: "/musicas",
+            headers: auth,
             payload: { titulo: " Minueto ", compositor: "Bach" },
         });
 
@@ -58,6 +63,7 @@ describe("rotas de músicas", () => {
         const resposta = await app.inject({
             method: "POST",
             url: "/musicas",
+            headers: auth,
             payload: { titulo: "   ", compositor: "" },
         });
 
@@ -98,8 +104,24 @@ describe("rotas de músicas", () => {
         const resposta = await app.inject({
             method: "DELETE",
             url: "/musicas/999",
+            headers: auth,
         });
 
         expect(resposta.statusCode).toBe(404);
+    });
+
+    it("visitante não altera nada", async () => {
+        const rotas = [
+            ["POST", "/musicas"],
+            ["PUT", "/musicas/1"],
+            ["DELETE", "/musicas/1"],
+            ["POST", "/musicas/1/partituras"],
+            ["DELETE", "/musicas/1/partituras/1"],
+        ] as const;
+
+        for (const [method, url] of rotas) {
+            const resposta = await app.inject({ method, url });
+            expect(resposta.statusCode, `${method} ${url}`).toBe(401);
+        }
     });
 });
