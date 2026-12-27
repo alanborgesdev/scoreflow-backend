@@ -13,6 +13,11 @@ enum Licenca {
     CC_BY_SA
 }
 
+enum Papel {
+    ADMIN
+    DEMO
+}
+
 model Musica {
     id         Int         @id @default(autoincrement())
     titulo     String
@@ -45,5 +50,6 @@ model Admin {
     id        Int      @id @default(autoincrement())
     email     String   @unique
     senhaHash String
+    papel     Papel    @default(ADMIN)
     criadoEm  DateTime @default(now())
 }
