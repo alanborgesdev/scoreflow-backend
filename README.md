@@ -14,6 +14,16 @@ Documentação: https://scoreflow-backend-w750.onrender.com/docs
 
 Node.js, TypeScript, Fastify, Prisma, PostgreSQL no Supabase, Zod, JWT, Vitest, GitHub Actions e Render.
 
+## Decisões técnicas
+
+- **Proteção das escritas:** criar, editar e excluir exigem um token JWT.
+- **Login:** senha armazenada com bcrypt e limite de 5 tentativas por minuto.
+- **Arquivos:** os PDFs ficam no Supabase Storage e o banco guarda o endereço.
+- **Upload:** a API aceita até 10 MB e confere se o arquivo é mesmo um PDF.
+- **Direitos autorais:** toda partitura exige fonte, licença e crédito.
+- **Paginação no servidor:** a API devolve 10 músicas por vez.
+- **Sem duplicatas:** título e compositor são comparados sem diferenciar maiúsculas.
+
 ## Como rodar
 
 Crie um arquivo `.env` na raiz com as variáveis `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `JWT_SECRET`, `ADMIN_EMAIL` e `ADMIN_SENHA`. Depois rode:
