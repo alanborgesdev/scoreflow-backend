@@ -11,6 +11,7 @@ import { buildApp } from "../src/app.js";
 
 const musica = vi.hoisted(() => ({
     findMany: vi.fn(),
+    count: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
     delete: vi.fn(),
@@ -36,11 +37,17 @@ describe("rotas de músicas", () => {
 
     it("lista as músicas", async () => {
         musica.findMany.mockResolvedValue([minueto]);
+        musica.count.mockResolvedValue(11);
 
         const resposta = await app.inject({ method: "GET", url: "/musicas" });
 
         expect(resposta.statusCode).toBe(200);
-        expect(resposta.json()).toEqual([minueto]);
+        expect(resposta.json()).toEqual({
+            musicas: [minueto],
+            total: 11,
+            pagina: 1,
+            totalPaginas: 2,
+        });
     });
 
     it("cadastra uma música", async () => {

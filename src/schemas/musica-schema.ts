@@ -13,4 +13,6 @@ export const listaQuery = z.object({
     busca: z.string().trim().optional(),
     instrumentoId: z.coerce.number().int().positive().optional(),
     compositor: z.string().trim().optional(),
+    pagina: z.coerce.number().int().positive().default(1),
+    limite: z.coerce.number().int().positive().max(50).default(10),
 });

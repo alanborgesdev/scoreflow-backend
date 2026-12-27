@@ -7,28 +7,31 @@ const naoEncontrada = { message: "Música não encontrada" };
 
 export const musicasRoutes: FastifyPluginAsyncZod = async (app) => {
     app.get("/", { schema: { querystring: listaQuery } }, async (request) => {
-        const { busca, compositor, instrumentoId } = request.query;
+        const { busca, compositor, instrumentoId, pagina, limite } =
+            request.query;
+        const contem = { contains: busca, mode: "insensitive" as const };
+        const where = {
+            ...(compositor && { compositor }),
+            ...(busca && { OR: [{ titulo: contem }, { compositor: contem }] }),
+            ...(instrumentoId && { partituras: { some: { instrumentoId } } }),
+        };
 
-        return prisma.musica.findMany({
-            where: {
-                ...(compositor && { compositor }),
-                ...(busca && {
-                    OR: [
-                        { titulo: { contains: busca, mode: "insensitive" } },
-                        {
-                            compositor: {
-                                contains: busca,
-                                mode: "insensitive",
-                            },
-                        },
-                    ],
-                }),
-                ...(instrumentoId && {
-                    partituras: { some: { instrumentoId } },
-                }),
-            },
-            orderBy: { titulo: "asc" },
-        });
+        const [musicas, total] = await Promise.all([
+            prisma.musica.findMany({
+                where,
+                orderBy: [{ titulo: "asc" }, { id: "asc" }],
+                skip: (pagina - 1) * limite,
+                take: limite,
+            }),
+            prisma.musica.count({ where }),
+        ]);
+
+        return {
+            musicas,
+            total,
+            pagina,
+            totalPaginas: Math.max(1, Math.ceil(total / limite)),
+        };
     });
 
     app.get("/compositores", async () => {
