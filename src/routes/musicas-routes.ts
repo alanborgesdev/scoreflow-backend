@@ -7,10 +7,11 @@ const naoEncontrada = { message: "Música não encontrada" };
 
 export const musicasRoutes: FastifyPluginAsyncZod = async (app) => {
     app.get("/", { schema: { querystring: listaQuery } }, async (request) => {
-        const { busca, instrumentoId } = request.query;
+        const { busca, compositor, instrumentoId } = request.query;
 
         return prisma.musica.findMany({
             where: {
+                ...(compositor && { compositor }),
                 ...(busca && {
                     OR: [
                         { titulo: { contains: busca, mode: "insensitive" } },
@@ -28,6 +29,15 @@ export const musicasRoutes: FastifyPluginAsyncZod = async (app) => {
             },
             orderBy: { titulo: "asc" },
         });
+    });
+
+    app.get("/compositores", async () => {
+        const musicas = await prisma.musica.findMany({
+            distinct: ["compositor"],
+            select: { compositor: true },
+            orderBy: { compositor: "asc" },
+        });
+        return musicas.map((musica) => musica.compositor);
     });
 
     app.get(
