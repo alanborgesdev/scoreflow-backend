@@ -15,6 +15,15 @@ import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
 import { authRoutes } from "./routes/auth-routes.js";
 
+type Token = { sub: number; papel: "ADMIN" | "DEMO" };
+
+declare module "@fastify/jwt" {
+    interface FastifyJWT {
+        payload: Token;
+        user: Token;
+    }
+}
+
 export async function buildApp(options: FastifyServerOptions = {}) {
     const app = Fastify(options);
 
@@ -48,9 +57,11 @@ export async function buildApp(options: FastifyServerOptions = {}) {
 
     app.register(authRoutes, { prefix: "/auth" });
 
+    const rotasAbertas = ["/auth/login", "/auth/visitante"];
+
     app.addHook("onRequest", async (request, reply) => {
         if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return;
-        if (request.routeOptions.url === "/auth/login") return;
+        if (rotasAbertas.includes(request.routeOptions.url ?? "")) return;
 
         try {
             await request.jwtVerify();
@@ -58,6 +69,13 @@ export async function buildApp(options: FastifyServerOptions = {}) {
             return reply
                 .code(401)
                 .send({ message: "Faça login para continuar" });
+        }
+
+        // só o administrador altera dados
+        if (request.user.papel !== "ADMIN") {
+            return reply
+                .code(403)
+                .send({ message: "Modo demonstração: alterações desativadas" });
         }
     });
 

@@ -31,7 +31,9 @@ describe("rotas de músicas", () => {
     beforeAll(async () => {
         app = await buildApp();
         await app.ready();
-        auth = { authorization: `Bearer ${app.jwt.sign({ sub: 1 })}` };
+        auth = {
+            authorization: `Bearer ${app.jwt.sign({ sub: 1, papel: "ADMIN" })}`,
+        };
     });
     afterAll(() => app.close());
     beforeEach(() => vi.resetAllMocks());
@@ -132,6 +134,28 @@ describe("rotas de músicas", () => {
         });
 
         expect(resposta.statusCode).toBe(404);
+    });
+
+    it("usuário demonstração recebe 403 ao tentar alterar", async () => {
+        const entrada = await app.inject({
+            method: "POST",
+            url: "/auth/visitante",
+        });
+        const demo = { authorization: `Bearer ${entrada.json().token}` };
+        const rotas = [
+            ["POST", "/musicas"],
+            ["PUT", "/musicas/1"],
+            ["DELETE", "/musicas/1"],
+            ["POST", "/musicas/1/partituras"],
+            ["DELETE", "/musicas/1/partituras/1"],
+        ] as const;
+
+        for (const [method, url] of rotas) {
+            const resposta = await app.inject({ method, url, headers: demo });
+            expect(resposta.statusCode, `${method} ${url}`).toBe(403);
+        }
+        expect(musica.create).not.toHaveBeenCalled();
+        expect(musica.delete).not.toHaveBeenCalled();
     });
 
     it("visitante não altera nada", async () => {
