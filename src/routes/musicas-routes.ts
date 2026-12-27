@@ -35,12 +35,16 @@ export const musicasRoutes: FastifyPluginAsyncZod = async (app) => {
                 orderBy: [{ titulo: "asc" }, { id: "asc" }],
                 skip: (pagina - 1) * limite,
                 take: limite,
+                include: { _count: { select: { partituras: true } } },
             }),
             prisma.musica.count({ where }),
         ]);
 
         return {
-            musicas,
+            musicas: musicas.map(({ _count, ...musica }) => ({
+                ...musica,
+                totalPartituras: _count.partituras,
+            })),
             total,
             pagina,
             totalPaginas: Math.max(1, Math.ceil(total / limite)),

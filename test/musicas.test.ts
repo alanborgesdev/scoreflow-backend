@@ -37,14 +37,16 @@ describe("rotas de músicas", () => {
     beforeEach(() => vi.resetAllMocks());
 
     it("lista as músicas", async () => {
-        musica.findMany.mockResolvedValue([minueto]);
+        musica.findMany.mockResolvedValue([
+            { ...minueto, _count: { partituras: 2 } },
+        ]);
         musica.count.mockResolvedValue(11);
 
         const resposta = await app.inject({ method: "GET", url: "/musicas" });
 
         expect(resposta.statusCode).toBe(200);
         expect(resposta.json()).toEqual({
-            musicas: [minueto],
+            musicas: [{ ...minueto, totalPartituras: 2 }],
             total: 11,
             pagina: 1,
             totalPaginas: 2,
