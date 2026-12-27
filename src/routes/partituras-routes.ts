@@ -64,12 +64,10 @@ export const partiturasRoutes: FastifyPluginAsyncZod = async (app) => {
 
             const dados = partituraCampos.safeParse(campos);
             if (!dados.success) {
-                return reply
-                    .code(400)
-                    .send({
-                        message:
-                            "Confira instrumentoId, fonte, licenca e credito",
-                    });
+                return reply.code(400).send({
+                    message:
+                        "Confira instrumentoId, fonte, fonteUrl, licenca e credito",
+                });
             }
 
             const musicaId = request.params.id;
