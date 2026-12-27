@@ -1,47 +1,51 @@
 {
-  "name": "scoreflow-backend",
-  "version": "1.0.0",
-  "description": "API do ScoreFlow, plataforma para encontrar e abrir partituras em PDF.",
-  "main": "index.js",
-  "scripts": {
-    "test": "vitest run",
-    "dev": "tsx watch src/server.ts",
-    "build": "prisma generate && tsc",
-    "start": "node dist/server.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/alanborgesdev/scoreflow-backend.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/alanborgesdev/scoreflow-backend/issues"
-  },
-  "homepage": "https://github.com/alanborgesdev/scoreflow-backend#readme",
-  "dependencies": {
-    "@fastify/cors": "^11.4.3",
-    "@fastify/jwt": "^10.2.10",
-    "@fastify/multipart": "^10.1.10",
-    "@fastify/rate-limit": "^11.3.1",
-    "@fastify/swagger": "^9.10.0",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "@scalar/fastify-api-reference": "^1.89.0",
-    "@supabase/supabase-js": "^2.121.0",
-    "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10",
-    "fastify": "^5.12.10",
-    "fastify-type-provider-zod": "^7.0.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "prisma": "^7.10.1",
-    "tsx": "^4.23.16",
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
-  }
+    "name": "scoreflow-backend",
+    "version": "1.0.0",
+    "description": "API do ScoreFlow, plataforma para encontrar e abrir partituras em PDF.",
+    "main": "index.js",
+    "scripts": {
+        "test": "vitest run",
+        "dev": "tsx watch src/server.ts",
+        "build": "prisma generate && tsc",
+        "start": "node dist/server.js"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/alanborgesdev/scoreflow-backend.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "module",
+    "bugs": {
+        "url": "https://github.com/alanborgesdev/scoreflow-backend/issues"
+    },
+    "homepage": "https://github.com/alanborgesdev/scoreflow-backend#readme",
+    "dependencies": {
+        "@fastify/cors": "^11.4.3",
+        "@fastify/jwt": "^10.2.10",
+        "@fastify/multipart": "^10.1.10",
+        "@fastify/rate-limit": "^11.3.1",
+        "@fastify/swagger": "^9.10.0",
+        "@prisma/adapter-pg": "^7.10.1",
+        "@prisma/client": "^7.10.1",
+        "@scalar/fastify-api-reference": "^1.89.0",
+        "@supabase/supabase-js": "^2.121.0",
+        "bcryptjs": "^3.0.3",
+        "dotenv": "^18.0.10",
+        "fastify": "^5.12.10",
+        "fastify-type-provider-zod": "^7.0.0",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "prisma": "^7.10.1",
+        "tsx": "^4.23.16",
+        "typescript": "^7.1.2",
+        "vitest": "^5.1.2"
+    },
+    "overrides": {
+        "effect": "^3.22.1",
+        "mysql2": "^3.24.7"
+    }
 }
