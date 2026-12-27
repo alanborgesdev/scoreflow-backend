@@ -4,17 +4,19 @@ API do ScoreFlow, plataforma para encontrar e abrir partituras em PDF.
 
 ## Demonstração
 
-API publicada em modo somente leitura: https://scoreflow-backend-w750.onrender.com/musicas
+API publicada: https://scoreflow-backend-w750.onrender.com/musicas
+
+A leitura é pública. Alterações exigem login de administrador.
 
 Documentação: https://scoreflow-backend-w750.onrender.com/docs
 
 ## Tecnologias
 
-Node.js, TypeScript, Fastify, Prisma, PostgreSQL no Supabase, Zod, Vitest, GitHub Actions e Render.
+Node.js, TypeScript, Fastify, Prisma, PostgreSQL no Supabase, Zod, JWT, Vitest, GitHub Actions e Render.
 
 ## Como rodar
 
-Crie um arquivo `.env` na raiz com a variável `DATABASE_URL` apontando para o seu banco PostgreSQL. Depois rode:
+Crie um arquivo `.env` na raiz com as variáveis `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `JWT_SECRET`, `ADMIN_EMAIL` e `ADMIN_SENHA`. Depois rode:
 
     npm install
     npx prisma generate
