@@ -9,6 +9,7 @@ import {
 } from "fastify-type-provider-zod";
 import { instrumentosRoutes } from "./routes/instrumentos-routes.js";
 import { musicasRoutes } from "./routes/musicas-routes.js";
+import { partiturasRoutes } from "./routes/partituras-routes.js";
 
 export async function buildApp(options: FastifyServerOptions = {}) {
     const app = Fastify(options);
@@ -39,6 +40,7 @@ export async function buildApp(options: FastifyServerOptions = {}) {
 
     app.register(instrumentosRoutes, { prefix: "/instrumentos" });
     app.register(musicasRoutes, { prefix: "/musicas" });
+    app.register(partiturasRoutes, { prefix: "/musicas" });
 
     app.get("/health", async () => {
         return { status: "ok" };
