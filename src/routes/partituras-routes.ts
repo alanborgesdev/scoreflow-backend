@@ -35,6 +35,39 @@ export const partiturasRoutes: FastifyPluginAsyncZod = async (app) => {
         },
     );
 
+    // altera só os dados; o PDF continua o mesmo
+    app.put(
+        "/:id/partituras/:partituraId",
+        { schema: { params: partituraParams, body: partituraCampos } },
+        async (request, reply) => {
+            const { id: musicaId, partituraId } = request.params;
+            const partitura = await prisma.partitura.findFirst({
+                where: { id: partituraId, musicaId },
+            });
+            if (!partitura)
+                return reply
+                    .code(404)
+                    .send({ message: "Partitura não encontrada" });
+
+            const instrumento = await prisma.instrumento.findUnique({
+                where: { id: request.body.instrumentoId },
+            });
+            if (!instrumento)
+                return reply
+                    .code(404)
+                    .send({ message: "Instrumento não encontrado" });
+
+            return prisma.partitura.update({
+                where: { id: partituraId },
+                // null apaga o link quando o campo fica vazio
+                data: {
+                    ...request.body,
+                    fonteUrl: request.body.fonteUrl ?? null,
+                },
+            });
+        },
+    );
+
     app.post(
         "/:id/partituras",
         { schema: { params: idParams } },
