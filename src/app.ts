@@ -14,6 +14,7 @@ import { randomBytes } from "node:crypto";
 import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
 import { authRoutes } from "./routes/auth-routes.js";
+import { assistenteRoutes } from "./routes/assistente-routes.js";
 
 type Token = { sub: number; papel: "ADMIN" | "DEMO" };
 
@@ -57,7 +58,7 @@ export async function buildApp(options: FastifyServerOptions = {}) {
 
     app.register(authRoutes, { prefix: "/auth" });
 
-    const rotasAbertas = ["/auth/login", "/auth/visitante"];
+    const rotasAbertas = ["/auth/login", "/auth/visitante", "/assistente"];
 
     app.addHook("onRequest", async (request, reply) => {
         if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return;
@@ -82,6 +83,7 @@ export async function buildApp(options: FastifyServerOptions = {}) {
     app.register(instrumentosRoutes, { prefix: "/instrumentos" });
     app.register(musicasRoutes, { prefix: "/musicas" });
     app.register(partiturasRoutes, { prefix: "/musicas" });
+    app.register(assistenteRoutes);
 
     app.get("/health", async () => {
         return { status: "ok" };
