@@ -12,7 +12,7 @@ Documentação: https://scoreflow-backend-w750.onrender.com/docs
 
 ## Tecnologias
 
-Node.js, TypeScript, Fastify, Prisma, PostgreSQL no Supabase, Zod, JWT, Vitest, GitHub Actions e Render.
+Node.js, TypeScript, Fastify, Prisma, PostgreSQL no Supabase, Zod, JWT, LangChain, Google Gemini, Vitest, GitHub Actions e Render.
 
 ## Decisões técnicas
 
@@ -24,10 +24,12 @@ Node.js, TypeScript, Fastify, Prisma, PostgreSQL no Supabase, Zod, JWT, Vitest, 
 - **Paginação no servidor:** a API devolve 10 músicas por vez.
 - **Sem duplicatas:** título e compositor são comparados sem diferenciar maiúsculas.
 - **Download por link:** a API só acessa sites permitidos e confere cada redirecionamento, como proteção contra SSRF.
+- **Assistente com IA:** um agente LangChain com Gemini consulta o catálogo por uma ferramenta somente de leitura. Os links das respostas vêm do banco, não do texto do modelo.
+- **Proteção do assistente:** limite de 5 perguntas por minuto, tempo máximo de 30 segundos e testes com o modelo simulado.
 
 ## Como rodar
 
-Crie um arquivo `.env` na raiz com as variáveis `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `JWT_SECRET`, `ADMIN_EMAIL` e `ADMIN_SENHA`. Depois rode:
+Crie um arquivo `.env` na raiz com as variáveis `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SENHA` e `GOOGLE_API_KEY`. Depois rode:
 
     npm install
     npx prisma generate
